@@ -6,31 +6,37 @@
 All testing was done only on PortSwigger Web Security Academy lab sites. No IronPulse systems were tested.
 
 ## Findings
-> Fill in the status and date after solving each lab. Check each request against what you actually sent, and delete any lab you did not solve.
 
 | ID | Issue | Request that proved it | Risk | Status / date |
 |---|---|---|---|---|
-| AC-01 | Another user's account can be opened | `GET /my-account?id=carlos` | High | [ ] |
-| AC-02 | Hard-to-guess user IDs do not stop access | `GET /my-account?id=[carlos's ID]` | High | [ ] |
-| AC-03 | Another user's chat transcript can be downloaded | `GET /download-transcript/1.txt` | High | [ ] |
+| AC-01 | Another user's account can be opened | `GET /my-account?id=carlos` | High | [x] Solved 23 Dec 2026 |
+| AC-02 | Hard-to-guess user IDs do not stop access | `GET /my-account?id=[carlos's ID]` | High | [x] Solved 23 Dec 2026 |
+| AC-03 | Another user's chat transcript can be downloaded | `GET /download-transcript/1.txt` | High | [x] Solved 23 Dec 2026 |
+| AC-04 | Admin panel reachable without an admin login | `GET /administrator-panel` (found via `/robots.txt`) | High | [x] Solved 23 Dec 2026 |
 
 ### AC-01: User ID controlled by request parameter
 - **Evidence:** ![AC-01](screenshots/ac01.png)
-- **What happened:** [Describe what you saw while logged in as wiener]
+- **What happened:** While logged in as `wiener`, I opened My Account and saw the URL `/my-account?id=wiener`. Changing `id=wiener` to `id=carlos` opened carlos's account directly, showing his username and API key, with no extra login step.
 - **Fix:** Check on the server that the logged-in user owns the requested record.
 - **IronPulse should check:** Changing the member ID in a profile link must not show another member's data.
 
 ### AC-02: User ID with unpredictable IDs
 - **Evidence:** ![AC-02](screenshots/ac02.png)
-- **What happened:** [Describe where you found the ID and what it opened]
+- **What happened:** I found carlos's user ID by opening one of his blog posts and copying the ID from that post's link. Using that ID in `/my-account?id=<carlos's ID>` opened his account directly, even though the ID was long and random rather than a simple name.
 - **Fix:** Enforce ownership checks. Random IDs are not access control.
 - **IronPulse should check:** Member IDs visible elsewhere on the site must not unlock private records.
 
 ### AC-03: Insecure direct object reference
 - **Evidence:** ![AC-03](screenshots/ac03.png)
-- **What happened:** [Describe what the other transcript exposed]
+- **What happened:** My own chat transcript downloaded as a higher-numbered file. Requesting `/download-transcript/1.txt` directly returned a different user's transcript instead, which contained that user's account password in plain text. I used the password to log in as that user.
 - **Fix:** Check ownership before serving a file, and never store passwords in chat logs.
 - **IronPulse should check:** Invoices and other downloads must only be available to their owner.
+
+### AC-04: Unprotected admin functionality
+- **Evidence:** ![AC-04](screenshots/ac04-solved.png)
+- **What happened:** I checked `/robots.txt` and found a disallowed path, `/administrator-panel`. Visiting it directly while logged in as a normal user opened the admin panel with no role check, and I was able to delete another user's account from it.
+- **Fix:** Require a server-side admin role check on every admin page and action, not just an obscure URL.
+- **IronPulse should check:** Staff-only pages and actions must not be reachable by a member who simply knows or guesses the URL.
 
 ## Member record links: developer checklist
 - Check ownership on the server for every view, edit, delete and download.
