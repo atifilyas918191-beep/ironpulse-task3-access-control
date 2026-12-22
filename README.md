@@ -11,7 +11,7 @@ All testing was done only on PortSwigger Web Security Academy lab sites. No Iron
 |---|---|---|---|---|
 | AC-01 | Another user's account can be opened | `GET /my-account?id=carlos` | High | [x] Solved 23 Dec 2026 |
 | AC-02 | Hard-to-guess user IDs do not stop access | `GET /my-account?id=[carlos's ID]` | High | [x] Solved 23 Dec 2026 |
-| AC-03 | Another user's chat transcript can be downloaded | `GET /download-transcript/1.txt` | High | [x] Solved 23 Dec 2026 |
+| AC-03 | Another user's chat transcript can be downloaded | `GET /download-transcript/1.txt` | High | [ ] Attempted, not solved |
 | AC-04 | Admin panel reachable without an admin login | `GET /administrator-panel` (found via `/robots.txt`) | High | [x] Solved 23 Dec 2026 |
 
 ### AC-01: User ID controlled by request parameter
@@ -28,7 +28,7 @@ All testing was done only on PortSwigger Web Security Academy lab sites. No Iron
 
 ### AC-03: Insecure direct object reference
 - **Evidence:** ![AC-03](screenshots/ac03.png)
-- **What happened:** My own chat transcript downloaded as a higher-numbered file. Requesting `/download-transcript/1.txt` directly returned a different user's transcript instead, which contained that user's account password in plain text. I used the password to log in as that user.
+- **What happened:** My own chat transcript downloaded as a higher-numbered file. Requesting `/download-transcript/1.txt` directly returned a different user's transcript instead, which contained that user's account password in plain text. I tried logging in with that password several times, re-fetching the transcript fresh each time, and it gave the same password each time, but the login was rejected as invalid on every attempt. The access control flaw is still proven: the transcript was reachable with no ownership check at all, even though I could not complete the final login step.
 - **Fix:** Check ownership before serving a file, and never store passwords in chat logs.
 - **IronPulse should check:** Invoices and other downloads must only be available to their owner.
 
